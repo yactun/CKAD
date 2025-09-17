@@ -143,16 +143,61 @@ spec:
 ```
 Tolerations Pod level, all double quote
 
+Services
+
 ``` yaml
 apiVersion: v1
 kind: Service
 metadata:
  name: the_service
 spec:
- type: ClusterIP
+ type: NodePort
  ports:
    - targetPort: 80
      port: 80
-      
+     nodePort: 3008
+  selector:
+    app: myapp     
+ 
+```
+
+Network policies
+Ingress / Egress ( relatif to a pod or group of pods )
+
+``` yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+ name: networkpolicy
+spec:
+ podSelector:
+  matchLabels:
+   role: db
+ policyTypes:
+ - Ingress
+ - Egress
+ ingress:
+ - from:
+  - podSelector:
+     matchLabels:
+      name: api-pod
+    namespaceSelector:
+     matchLabels:
+      name: prod
+  - ipBlock:
+     cidr: 192.168.5.10/32 
+  ports:
+  - protocol: TCP
+    port: 3306
+ egress:
+ - to:
+   - ipBlock:
+   ports:
+   - protocol: TCP
+     port:   
 
 ```
+kustomize
+
+base config, default values
+overlays
