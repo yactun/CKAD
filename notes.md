@@ -197,7 +197,24 @@ spec:
      port:   
 
 ```
-kustomize
+
+Kustomize
+```yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- file1.yaml
+- file2.yaml
+- file3.yaml
+commonLabels:
+ company: test
+
+```
+
+Kubectl Kustomize // to build
+kubectl apply -k // to apply
+kubectl delete -k // to delete
 
 base config, default values
 overlays
