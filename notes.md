@@ -351,3 +351,102 @@ spec:
      periodSeconds: 20
     
 ```
+
+Selector and label
+
+kubectl get pods -l app=myapp
+kubectl get pods --selector app=myapp
+
+deployment
+
+kubectl -n kube-system rollout history  deployment coredns
+kubectl -n kube-system rollout history  status coredns
+kubectl -n kube-system rollout undo 
+kubectl -n kube-system set  image deployment/coredns coredns=coredns/coredns:1.6.7
+kubectl rollout undo deployment nginx --to-revision=1
+kubectl create deployment nginx --image=nginx:1.14.2 --record 
+kubectl rollout status deployment nginx
+```yaml
+ strategy:
+   type: RollingUpdate
+   rollingUpdate:
+     maxUnavailable: 1
+     maxSurge: 1
+```
+
+jobs:
+it creates pods and executes them until completion. The number of pods with 
+successfull execution is defined by completions. The number of pods to create 
+is defined by parallelism.
+BackoffLimit is the number of times the job will be retried.
+
+``` yaml 
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pi
+spec:
+  completions: 3
+  parallelism: 2
+  template:
+    spec:
+      containers:
+      - name: pi
+        image: perl:5.34.0
+        command: ["perl",  "-Mbignum=bpi", "-wle", "print bpi(2000)"]
+      restartPolicy: Never
+  backoffLimit: 4
+
+```
+
+Cronjob
+need to check the scheduling syntax.
+``` yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hello
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: hello
+            image: busybox:1.28
+            imagePullPolicy: IfNotPresent
+            command:
+            - /bin/sh
+            - -c
+            - date; echo Hello from the Kubernetes cluster
+          restartPolicy: OnFailure
+ ```
+
+Kubeconfig
+you can specify the namespace in the context section.
+certificate-authority-data and client-certificate-data are base64 encoded.
+to uncode : echo -n "base64encodedstring" | base64 --decode
+
+``` yaml
+apiVersion: v1
+kind: Config
+clusters:
+- cluster:
+    certificate-authority: /path/to/ca.pem
+    server: https://192.168.99.100:8443
+  name: kubernetes
+contexts:
+- context:
+    cluster: kubernetes
+    user: kubernetes-admin
+    namespace: default 
+  name: kubernetes   
+users:
+ - name: kubernetes-admin
+   user:
+     client-certificate: /path/to/client-certificate.pem
+     client-key: /path/to/client-key.pem
+current-context: kubernetes 
+ 
+```
