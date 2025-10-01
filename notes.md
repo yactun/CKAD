@@ -12,11 +12,6 @@ Docker run –entry-point sleep2.0  ubuntu-sleeper 10
 
 Kubernetes pod arguments
 
-`code
-`
-
-`code`  
-
 ``` yaml
 apiVersion: v1
 King: Pod
@@ -57,14 +52,14 @@ spec:
 ``` yaml
 apiVersion: v1
 kind ConfigMap
-metadate:
+metadata:
  name: theconfigmap
 data:
  letest: letest
 ```
 
 kubectl create secret generic lesecret 
---from*-literal=key=value
+--from-literal=key=value
 
 docker security
 cat /usr/include/linux/capability.h 
@@ -92,7 +87,7 @@ spec:
 ```
 you can't add capabilities to POD
 
-Ressources request:
+Resources request:
 
 ``` yaml
 apiVersion: v1
@@ -118,7 +113,7 @@ resources requests and limits are set by container
 service accounts
 default service account for each namespace is by default
 added to each new pod. you can specify another service account 
-by adding inder spec serviceAccountName.
+by adding under spec serviceAccountName.
 
 # Taint nodes #
 
@@ -450,3 +445,39 @@ users:
 current-context: kubernetes 
  
 ```
+
+Authentication and Authorization
+
+Kubelets uses node authorizer to authorize requests
+it uses the node name in the client certificate to determine if the request is allowed
+RBAC : Role Based Access Control
+ClusterRole and Role
+ClusterRoleBinding and RoleBinding
+``` yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+ name: pod-reader
+ namespace: default
+rules:
+ - apiGroups: [""]
+   resources: ["pods"]
+   verbs: ["get", "watch", "list"]
+``` 
+``` yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+ name: read-pods
+ namespace: default
+subjects:
+ - kind: User
+   name: jane
+   apiGroup: rbac.authorization.k8s.io
+roleRef:
+ kind: Role
+ name: pod-reader
+ apiGroup: rbac.authorization.k8s.io
+``` 
+
+kubectl auth can-i create pods --as=jane -n default
