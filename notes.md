@@ -1,17 +1,17 @@
 Prise de note kubernetes for developers
 
-Docker images :
-``` text
-docker build Dokerfile -t  yactun/monimage
-docker push  yactun/monimage
-docker run ubuntu
-docker ps -a
+### Docker images
 
-docker run -p <host_port>:<container_port> <image_name>
-Docker run –entry-point sleep2.0  ubuntu-sleeper 10
-```
 
-Kubernetes pod arguments
+docker build Dokerfile -t  yactun/monimage  
+docker push  yactun/monimage  
+docker run ubuntu  
+docker ps -a  
+
+docker run -p <host_port>:<container_port> <image_name>  
+Docker run –entry-point sleep2.0  ubuntu-sleeper 10  
+
+### Kubernetes pod arguments
 
 ``` yaml
 apiVersion: v1
@@ -51,8 +51,6 @@ spec:
     secretName: lesecret
 ```
 
-
-
 ``` yaml
 apiVersion: v1
 kind ConfigMap
@@ -63,13 +61,13 @@ data:
 ```
 
 kubectl create secret generic lesecret 
---from-literal=key=value
+--from-literal=key=value  
 
-docker security
-cat /usr/include/linux/capability.h 
+#### docker security
 
-docker run --privileged
-docker run --cap-add
+cat /usr/include/linux/capability.h  
+docker run --privileged  
+docker run --cap-add  
 docker run --user
 
 ``` yaml
@@ -91,7 +89,7 @@ spec:
 ```
 you can't add capabilities to POD
 
-Resources request:
+### Resources request
 
 ``` yaml
 apiVersion: v1
@@ -112,17 +110,18 @@ spec:
     
 ```
 
-resources requests and limits are set by container
+resources requests and limits are set by container  
 
-service accounts
+### service accounts
+
 default service account for each namespace is by default
 added to each new pod. you can specify another service account 
 by adding under spec serviceAccountName.
 
-# Taint nodes #
+### Taint nodes
 
-kubectl taint nodes lenode key=value:effect
-effect = NoSchedule, PreferNoSchudle, NoExecute
+kubectl taint nodes lenode key=value:effect  
+effect = NoSchedule, PreferNoSchudle, NoExecute  
 
 ``` yaml
 apiVersion: v1
@@ -142,7 +141,7 @@ spec:
 ```
 Tolerations Pod level, all double quote
 
-Services
+### Services
 
 ``` yaml
 apiVersion: v1
@@ -155,13 +154,13 @@ spec:
    - targetPort: 80
      port: 80
      nodePort: 3008
-  selector:
-    app: myapp     
- 
+ selector:
+   app: myapp     
 ```
 
-Network policies
-Ingress / Egress ( relative to a pod or group of pods )
+### Network policies
+
+Ingress / Egress (relative to a pod or group of pods)
 
 ``` yaml
 apiVersion: networking.k8s.io/v1
@@ -194,31 +193,29 @@ spec:
    ports:
    - protocol: TCP
      port:   
-
 ```
 
-Kustomize
+### Kustomize
+
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-- file1.yaml
-- file2.yaml
-- file3.yaml
+# list resources here
 commonLabels:
  company: test
 
 ```
 
-Kubectl Kustomize // to build
-kubectl apply -k // to apply
-kubectl delete -k // to delete
+Kubectl Kustomize // to build  
+kubectl apply -k // to apply  
+kubectl delete -k // to delete  
 
-base config, default values
-overlays
+base config, default values  
+overlays  
 
-Ingress 
+### Ingress
 
 ``` yaml
 apiVersion: networking.k8s.io/v1
@@ -242,7 +239,7 @@ spec:
      
 ```
 
-Storage
+### Storage
 
 ``` yaml
 apiVersion: v1
@@ -265,7 +262,7 @@ spec:
  
 ```
 
-Persistent Volumes
+### Persistent Volumes
 
 ```yaml
 apiVersion: v1
@@ -278,13 +275,14 @@ spec:
  persistentVolumeReclaimPolicy: Retain
  accessModes:
   - ReadWriteOnce
-  - ReadOnlyMany
-  - ReadWriteMany
+  # - ReadOnlyMany
+  # - ReadWriteMany
  hostPath:
    path: /tmp/data 
 
 ```
-one access mode is needed. I put all possibilities in the same yaml file for reference.
+
+### PVC
 
 ``` yaml
 apiVersion: v1
@@ -323,7 +321,7 @@ spec:
         claimName: myclaim
 ```
 
-Readiness and liveness probes
+### Readiness and liveness probes
 
 ```yaml
 apiVersion: v1
@@ -351,24 +349,22 @@ spec:
     
 ```
 
-Selector and label
+### Selector and label
 
-```text
-kubectl get pods -l app=myapp
-kubectl get pods --selector app=myapp
-```
 
-deployment
+kubectl get pods -l app=myapp  
+kubectl get pods --selector app=myapp  
 
-```text
-kubectl -n kube-system rollout history  deployment coredns
-kubectl -n kube-system rollout history  status coredns
-kubectl -n kube-system rollout undo 
-kubectl -n kube-system set  image deployment/coredns coredns=coredns/coredns:1.6.7
-kubectl rollout undo deployment nginx --to-revision=1
-kubectl create deployment nginx --image=nginx:1.14.2 --record 
-kubectl rollout status deployment nginx
-```
+
+### deployment
+
+kubectl -n kube-system rollout history  deployment coredns  
+kubectl -n kube-system rollout history  status coredns  
+kubectl -n kube-system rollout undo  
+kubectl -n kube-system set  image deployment/coredns coredns=coredns/coredns:1.6.7  
+kubectl rollout undo deployment nginx --to-revision=1  
+kubectl create deployment nginx --image=nginx:1.14.2 --record  
+kubectl rollout status deployment nginx  
 
 ```yaml
  strategy:
@@ -378,10 +374,9 @@ kubectl rollout status deployment nginx
      maxSurge: 1
 ```
 
-jobs:
-it creates pods and executes them until completion. The number of pods with 
-successful execution is defined by completions. The number of pods to create 
-is defined by parallelism.
+### jobs
+it creates pods and executes them until completion. The number of pods with successful execution is defined by completions. 
+The number of pods to create simultaneously is defined by parallelism. 
 BackoffLimit is the number of times the job will be retried.
 
 ``` yaml 
@@ -403,8 +398,10 @@ spec:
 
 ```
 
-Cronjob
+### Cronjob
+
 need to check the scheduling syntax.
+
 ``` yaml
 apiVersion: batch/v1
 kind: CronJob
@@ -427,10 +424,10 @@ spec:
           restartPolicy: OnFailure
  ```
 
-Kubeconfig
-you can specify the namespace in the context section.
-certificate-authority-data and client-certificate-data are base64 encoded.
-to uncode : echo -n "base64encodedstring" | base64 --decode
+### Kubeconfig
+you can specify the namespace in the context section.  
+certificate-authority-data and client-certificate-data are base64 encoded.  
+to decode: echo -n "base64encodedstring" | base64 --decode
 
 ``` yaml
 apiVersion: v1
@@ -455,13 +452,14 @@ current-context: kubernetes
  
 ```
 
-Authentication and Authorization
+### Authentication and Authorization
 
-Kubelets uses node authorizer to authorize requests
-it uses the node name in the client certificate to determine if the request is allowed
-RBAC : Role Based Access Control
-ClusterRole and Role
-ClusterRoleBinding and RoleBinding
+Kubelets uses node authorizer to authorize requests.
+It uses the node name in the client certificate to determine if the request is allowed.  
+RBAC : Role Based Access Control  
+ClusterRole and Role  
+ClusterRoleBinding and RoleBinding  
+
 ``` yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -489,4 +487,4 @@ roleRef:
  apiGroup: rbac.authorization.k8s.io
 ``` 
 
-kubectl auth can-i create pods --as=jane -n default
+kubectl auth can-i create pods --as=jane -n default  
