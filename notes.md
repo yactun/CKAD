@@ -1,7 +1,7 @@
 Prise de note kubernetes for developers
 
 Docker images :
-
+``` text
 docker build Dokerfile -t  yactun/monimage
 docker push  yactun/monimage
 docker run ubuntu
@@ -9,6 +9,7 @@ docker ps -a
 
 docker run -p <host_port>:<container_port> <image_name>
 Docker run –entry-point sleep2.0  ubuntu-sleeper 10
+```
 
 Kubernetes pod arguments
 
@@ -44,7 +45,10 @@ spec:
  volumes:
  - name: app-config-volume
    configMap:
-    name: app_config_map   
+    name: app_config_map
+ - name:  secret-volume 
+   secret:
+    secretName: lesecret
 ```
 
 
@@ -173,17 +177,17 @@ spec:
  - Egress
  ingress:
  - from:
-  - podSelector:
-     matchLabels:
-      name: api-pod
-    namespaceSelector:
-     matchLabels:
-      name: prod
-  - ipBlock:
-     cidr: 192.168.5.10/32 
-  ports:
-  - protocol: TCP
-    port: 3306
+   - podSelector:
+      matchLabels:
+       name: api-pod
+     namespaceSelector:
+      matchLabels:
+       name: prod
+   - ipBlock:
+      cidr: 192.168.5.10/32 
+   ports:
+   - protocol: TCP
+     port: 3306
  egress:
  - to:
    - ipBlock:
@@ -349,11 +353,14 @@ spec:
 
 Selector and label
 
+```text
 kubectl get pods -l app=myapp
 kubectl get pods --selector app=myapp
+```
 
 deployment
 
+```text
 kubectl -n kube-system rollout history  deployment coredns
 kubectl -n kube-system rollout history  status coredns
 kubectl -n kube-system rollout undo 
@@ -361,6 +368,8 @@ kubectl -n kube-system set  image deployment/coredns coredns=coredns/coredns:1.6
 kubectl rollout undo deployment nginx --to-revision=1
 kubectl create deployment nginx --image=nginx:1.14.2 --record 
 kubectl rollout status deployment nginx
+```
+
 ```yaml
  strategy:
    type: RollingUpdate
@@ -371,7 +380,7 @@ kubectl rollout status deployment nginx
 
 jobs:
 it creates pods and executes them until completion. The number of pods with 
-successfull execution is defined by completions. The number of pods to create 
+successful execution is defined by completions. The number of pods to create 
 is defined by parallelism.
 BackoffLimit is the number of times the job will be retried.
 
