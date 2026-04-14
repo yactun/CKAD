@@ -6,8 +6,7 @@ Prise de note kubernetes for developers
 docker build Dokerfile -t  yactun/monimage  
 docker push  yactun/monimage  
 docker run ubuntu  
-docker ps -a  
-
+docker ps -a  # pour voir tous les containers  
 docker run -p <host_port>:<container_port> <image_name>  
 Docker run –entry-point sleep2.0  ubuntu-sleeper 10  
 
@@ -42,6 +41,11 @@ spec:
       name: laconfigMap
    - secretRef:
       name: lasecret
+   volumeMounts:
+    - name: app-config-volume
+      mountPath: /var/config
+    - name: secret-volume
+      mountPath: /var/secret
  volumes:
  - name: app-config-volume
    configMap:
@@ -112,6 +116,19 @@ spec:
 
 resources requests and limits are set by container  
 
+Does ANY container have CPU or memory requests or limits?  
+│  
+├─ NO → BestEffort  
+│  
+└─ YES  
+  │  
+  ├─ Do ALL containers set CPU+memory requests AND limits?  
+  │   AND requests == limits for BOTH?  
+  │  
+  ├─ YES → Guaranteed  
+  │  
+  └─ NO → Burstable  
+
 ### service accounts
 
 default service account for each namespace is by default
@@ -121,7 +138,7 @@ by adding under spec serviceAccountName.
 ### Taint nodes
 
 kubectl taint nodes lenode key=value:effect  
-effect = NoSchedule, PreferNoSchudle, NoExecute  
+effect = NoSchedule, PreferNoSchedule, NoExecute  
 
 ``` yaml
 apiVersion: v1
@@ -141,6 +158,16 @@ spec:
 ```
 Tolerations Pod level, all double quote
 
+### Node affinity
+
+``` yaml
+# simple and recommanded
+nodeSelector:
+ disktype: ssd
+ 
+nodeName: foo-node # schedule pod to specific node
+
+```
 ### Services
 
 ``` yaml
@@ -167,6 +194,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
  name: networkpolicy
+ namespace: default
 spec:
  podSelector:
   matchLabels:
@@ -202,6 +230,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
+  - test.yaml
 # list resources here
 commonLabels:
  company: test
@@ -359,8 +388,8 @@ kubectl get pods --selector app=myapp
 ### deployment
 
 kubectl -n kube-system rollout history  deployment coredns  
-kubectl -n kube-system rollout history  status coredns  
-kubectl -n kube-system rollout undo  
+kubectl -n kube-system rollout status coredns  
+kubectl -n kube-system rollout undo coredns  
 kubectl -n kube-system set  image deployment/coredns coredns=coredns/coredns:1.6.7  
 kubectl rollout undo deployment nginx --to-revision=1  
 kubectl create deployment nginx --image=nginx:1.14.2 --record  
@@ -395,6 +424,7 @@ spec:
         command: ["perl",  "-Mbignum=bpi", "-wle", "print bpi(2000)"]
       restartPolicy: Never
   backoffLimit: 4
+  activeDeadlineSeconds: 100
 
 ```
 
